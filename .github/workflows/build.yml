@@ -1,0 +1,44 @@
+name: Build ImmortalWrt for DV01-901H
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free Space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc && sudo apt-get clean
+      - name: Install deps
+        run: sudo apt-get install -y build-essential ccache git libncurses5-dev libssl-dev python3 rsync
+      - name: Clone ImmortalWrt
+        run: git clone --depth=1 -b openwrt-24.10 https://github.com/immortalwrt/immortalwrt.git openwrt
+      - name: Copy files
+        run: cp -r dts image base-files config feeds.conf.default openwrt/
+      - name: Feeds
+        working-directory: ./openwrt
+        run: ./scripts/feeds update -a && ./scripts/feeds install -a
+      - name: Configure
+        working-directory: ./openwrt
+        run: cp ../config/diffconfig .config && make defconfig
+      - name: Build
+        working-directory: ./openwrt
+        run: make -j$(nproc) || make -j1 V=s
+      - name: Size Check
+        working-directory: ./openwrt
+        run: find bin/targets -name "*.ubi" -exec sh -c 'size=$(stat -c%s "{}"); [ $size -gt 94371840 ] && { echo "Too big"; exit 1; } || echo "Size OK"' \;
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: dv01-901h-firmware
+          path: openwrt/bin/targets/**/*
+      - name: Telegram
+        if: always()
+        run: |
+          curl -s -X POST "https://api.telegram.org/bot${{ secrets.TELEGRAM_TOKEN }}/sendMessage" \
+            -d chat_id="${{ secrets.TELEGRAM_CHAT_ID }}" \
+            -d text="DV01-901H Build: ${{ job.status }} - https://github.com/Mrtx1/openwrt-dv01-901h/actions/runs/${{ github.run_id }}"
