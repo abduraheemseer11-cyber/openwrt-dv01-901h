@@ -10,7 +10,8 @@ ipq40xx_setup_interfaces()
 	case "$board" in
 	davolink,dv01-901h)
 		ucidef_set_interfaces_lan_wan "eth0" "eth1"
-		ucidef_add_switch "switch0" 			"0u@eth0" "1:lan:4" "2:lan:3" "3:lan:2" "4:lan:1"
+		ucidef_add_switch "switch0" \
+			"0u@eth0" "1:lan:4" "2:lan:3" "3:lan:2" "4:lan:1"
 		;;
 	*)
 		ucidef_set_interfaces_lan_wan "eth0" "eth1"
@@ -43,3 +44,4 @@ board=$(board_name)
 ipq40xx_setup_interfaces $board
 ipq40xx_setup_macs $board
 board_config_flush
+exit 0
