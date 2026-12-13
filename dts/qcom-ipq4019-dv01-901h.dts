@@ -2,9 +2,6 @@
 /*
  * Davolink DV01-901H (KT GiGA WiFi Wave 2 / KT-708)
  * Qualcomm IPQ4019 (IPQ40xx)
- * 
- * Device Tree Source extracted from stock firmware DTB
- * Compatible with ImmortalWrt master / openwrt-24.10
  */
 
 /dts-v1/;
@@ -30,11 +27,6 @@
 	chosen {
 		bootargs = "root_rfs=0x00000000 flash_type=norplusnand";
 		stdout-path = "serial0:115200n8";
-	};
-
-	memory {
-		device_type = "memory";
-		reg = <0x80000000 0x10000000>; /* 256MB DDR3 */
 	};
 
 	reserved-memory {
@@ -315,8 +307,12 @@
 
 &usb3_ss_phy { status = "okay"; };
 &usb3_hs_phy { status = "okay"; };
-&usb3 { status = "okay"; };
 &usb3_dwc3 { dr_mode = "host"; };
 
 &crypto { status = "okay"; };
 &watchdog { status = "okay"; };
+
+&memory {
+	device_type = "memory";
+	reg = <0x80000000 0x10000000>; /* 256MB DDR3 */
+};
