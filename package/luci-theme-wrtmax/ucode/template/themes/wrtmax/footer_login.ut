@@ -1,0 +1,33 @@
+{#
+	WrtMax LuCI theme - WrtMax Firmware Solutions.
+	Based on an Apache-2.0 licensed LuCI theme, see NOTICE.
+-#}
+
+</div>
+<!-- added style="text-wrap: auto" but on this page it is still not the best solution. I will take it to consideration next time :) -->
+<footer style="text-wrap: auto">
+	<div>
+		<span>WrtMax Firmware Solutions</span>
+		<span>Support: 776 538 297</span>
+	</div>
+</footer>
+</div>
+</div>
+<script>
+	// thanks for Jo-Philipp Wich <jow@openwrt.org>
+	var luciLocation = {{ ctx.path }};
+	var winHeight = window.innerHeight;
+	window.addEventListener('resize', function () {
+		var winWidth = window.innerWidth;
+		if(winWidth < 600){
+			var newHeight = window.innerHeight;
+			var keyboradHeight = newHeight - winHeight;
+			var ftcElement = document.querySelector(".ftc");
+			if (ftcElement) {
+				ftcElement.style.bottom = (keyboradHeight + 30) + "px";
+			}
+		}
+	});
+</script>
+</body>
+</html>

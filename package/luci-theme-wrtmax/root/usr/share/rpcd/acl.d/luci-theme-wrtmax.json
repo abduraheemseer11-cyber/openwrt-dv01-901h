@@ -1,0 +1,8 @@
+{
+	"luci-theme-wrtmax": {
+		"description": "Grant UCI access for the WrtMax theme settings",
+		"read": {
+			"uci": [ "wrtmax_ui" ]
+		}
+	}
+}

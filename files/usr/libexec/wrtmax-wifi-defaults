@@ -1,0 +1,41 @@
+#!/bin/sh
+# Idempotent: configures every radio that has not been configured yet.
+# Usage: wrtmax-wifi-defaults [--force]   (--force re-applies factory Wi-Fi defaults)
+FORCE=0; [ "$1" = "--force" ] && FORCE=1
+LOCK=/var/run/wrtmax-wifi.lock
+exec 9>"$LOCK"; flock -n 9 || exit 0
+touch /etc/config/wrtmax; uci -q get wrtmax.wifi >/dev/null || uci -q set wrtmax.wifi=wrtmax
+changed=0
+for radio in $(uci -q show wireless | sed -n "s/^wireless\.\(radio[0-9]*\)=wifi-device$/\1/p"); do
+	[ "$FORCE" = 0 ] && [ "$(uci -q get wrtmax.wifi.${radio}_done)" = 1 ] && continue
+	band=$(uci -q get wireless.$radio.band)
+	case "$band" in
+	2g) ssid=AbduRaheem_2G; ch=6;  ht=HT20;  ;;
+	5g) ssid=AbduRaheem_5G; ch=36; ht=VHT40; ;;
+	*) continue ;;
+	esac
+	iface=$(uci -q show wireless | sed -n "s/^\(wireless\.[^.=]*\)\.device='$radio'$/\1/p" | head -n1)
+	if [ -z "$iface" ]; then
+		iface="wireless.default_$radio"
+		uci -q set $iface=wifi-iface
+		uci -q set $iface.device="$radio"
+	fi
+	uci -q set wireless.$radio.disabled='0'
+	uci -q set wireless.$radio.country='PA'
+	uci -q set wireless.$radio.channel="$ch"
+	uci -q set wireless.$radio.htmode="$ht"
+	uci -q set wireless.$radio.txpower='30'
+	uci -q set $iface.mode='ap'
+	uci -q set $iface.network='lan'
+	uci -q set $iface.ssid="$ssid"
+	uci -q set $iface.encryption='none'
+	uci -q delete $iface.key
+	uci -q delete $iface.disabled
+	uci -q set wrtmax.wifi.${radio}_done='1'
+	changed=1
+done
+if [ "$changed" = 1 ]; then
+	uci -q commit wireless; uci -q commit wrtmax
+	( sleep 2; /sbin/wifi reload ) >/dev/null 2>&1 &
+fi
+exit 0

@@ -1,0 +1,8 @@
+config global
+	option mode 'normal'
+	option primary '#6d28d9'
+	option dark_primary '#4c1d95'
+	option blur '10'
+	option blur_dark '10'
+	option transparency '0.5'
+	option transparency_dark '0.5'

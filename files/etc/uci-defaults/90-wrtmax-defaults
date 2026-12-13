@@ -1,0 +1,68 @@
+#!/bin/sh
+# WrtMax first-boot defaults: pure Access Point / Bridge.
+# LAN 192.168.1.20, no WAN/WAN6, DHCPv4/DHCPv6 off, former WAN jack = LAN5.
+
+# ---- network -------------------------------------------------------------
+uci -q delete network.wan
+uci -q delete network.wan6
+uci -q delete network.globals.ula_prefix
+uci -q set network.lan=interface
+uci -q set network.lan.device='br-lan'
+uci -q set network.lan.proto='static'
+uci -q set network.lan.ipaddr='192.168.1.20'
+uci -q set network.lan.netmask='255.255.255.0'
+uci -q delete network.lan.ip6assign
+uci -q delete network.lan.gateway
+uci -q delete network.lan.dns
+
+# make sure the bridge holds LAN1..LAN5 (LAN5 = converted WAN port)
+BR=$(uci -q show network | sed -n "s/^\(network\.[^.=]*\)\.name='br-lan'$/\1/p" | head -n1)
+if [ -z "$BR" ]; then
+	BR=$(uci -q add network device)
+	uci -q set network.$BR.name='br-lan'
+	uci -q set network.$BR.type='bridge'
+	BR="network.$BR"
+fi
+uci -q delete $BR.ports
+for p in lan1 lan2 lan3 lan4 lan5; do uci -q add_list $BR.ports="$p"; done
+
+# keep the MAC stable if the bootloader gave us a random (locally administered) one
+M=$(cat /sys/class/net/br-lan/address 2>/dev/null)
+[ -z "$M" ] && M=$(cat /sys/class/net/lan1/address 2>/dev/null)
+if [ -n "$M" ]; then
+	FIRST=$((0x${M%%:*}))
+	if [ $((FIRST & 2)) -ne 0 ] && [ -z "$(uci -q get $BR.macaddr)" ]; then
+		uci -q set $BR.macaddr="$M"
+	fi
+fi
+uci -q commit network
+
+# ---- DHCP / DHCPv6 / RA : all disabled -----------------------------------
+uci -q delete dhcp.wan
+uci -q delete dhcp.wan6
+uci -q set dhcp.lan=dhcp
+uci -q set dhcp.lan.interface='lan'
+uci -q set dhcp.lan.ignore='1'
+uci -q set dhcp.lan.dhcpv6='disabled'
+uci -q set dhcp.lan.ra='disabled'
+uci -q set dhcp.lan.ndp='disabled'
+uci -q delete dhcp.lan.ra_slaac
+uci -q set dhcp.@odhcpd[0].maindhcp='0' 2>/dev/null
+uci -q commit dhcp
+
+# ---- firewall: no wan zone ------------------------------------------------
+uci -q commit firewall
+
+# ---- system ---------------------------------------------------------------
+uci -q set system.@system[0].hostname='WrtMax'
+uci -q set system.@system[0].description='WrtMax Firmware Solutions - DV01-901H'
+uci -q commit system
+
+# ---- remember that wifi defaults still have to be applied ------------------
+touch /etc/config/wrtmax
+uci -q set wrtmax.main=wrtmax
+uci -q set wrtmax.main.mode='ap'
+uci -q set wrtmax.main.defaults_version='1'
+uci -q commit wrtmax
+
+exit 0

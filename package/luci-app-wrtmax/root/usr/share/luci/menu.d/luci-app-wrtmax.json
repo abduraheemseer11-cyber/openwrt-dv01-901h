@@ -1,0 +1,31 @@
+{
+	"admin/wrtmax": {
+		"title": "WrtMax",
+		"order": 0,
+		"action": { "type": "firstchild" }
+	},
+	"admin/wrtmax/overview": {
+		"title": "Network Overview",
+		"order": 1,
+		"action": { "type": "view", "path": "wrtmax/overview" },
+		"depends": { "acl": [ "luci-app-wrtmax" ] }
+	},
+	"admin/wrtmax/wizard": {
+		"title": "Quick Setup",
+		"order": 2,
+		"action": { "type": "view", "path": "wrtmax/wizard" },
+		"depends": { "acl": [ "luci-app-wrtmax" ] }
+	},
+	"admin/wrtmax/security": {
+		"title": "Security",
+		"order": 3,
+		"action": { "type": "view", "path": "wrtmax/security" },
+		"depends": { "acl": [ "luci-app-wrtmax" ] }
+	},
+	"admin/wrtmax/advanced": {
+		"title": "Advanced Settings",
+		"order": 4,
+		"action": { "type": "view", "path": "wrtmax/advanced" },
+		"depends": { "acl": [ "luci-app-wrtmax" ] }
+	}
+}
