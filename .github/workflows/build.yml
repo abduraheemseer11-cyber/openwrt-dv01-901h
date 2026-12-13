@@ -89,6 +89,14 @@ jobs:
           grep -q '^CONFIG_PACKAGE_luci-theme-argon' .config && { echo "stock Argon theme must not be built"; exit 1; } || true
           grep -q '^CONFIG_PACKAGE_wpad-mesh-openssl=y' .config || { echo "wpad-mesh missing"; exit 1; }
           grep -q '^CONFIG_PACKAGE_luci-theme-bootstrap=y' .config && echo "::notice::bootstrap theme is pulled in by a dependency (not used)" || true
+          # dnsmasq conflict guard: base and -full must never both be enabled
+          if grep -q '^CONFIG_PACKAGE_dnsmasq=y' .config && grep -q '^CONFIG_PACKAGE_dnsmasq-full=y' .config; then
+            echo "ERROR: both dnsmasq and dnsmasq-full are enabled in .config"
+            echo "       only one may be installed; opkg would fail with file clashes."
+            grep -nE '^CONFIG_PACKAGE_dnsmasq' .config
+            exit 1
+          fi
+          grep -q '^CONFIG_PACKAGE_dnsmasq-full=y' .config || { echo "dnsmasq-full not selected"; exit 1; }
 
       - name: Build
         working-directory: immortalwrt
