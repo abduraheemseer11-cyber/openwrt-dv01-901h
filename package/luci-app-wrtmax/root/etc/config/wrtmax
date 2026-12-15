@@ -1,3 +1,0 @@
-config wrtmax 'main'
-	option mode 'ap'
-	option defaults_version '1'

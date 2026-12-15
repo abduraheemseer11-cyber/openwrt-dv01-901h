@@ -1,7 +1,0 @@
-#!/bin/sh
-# Runs after 10-wifi-detect. Applies the WrtMax Wi-Fi defaults once per radio
-# (2.4 GHz: AbduRaheem_2G / 5 GHz: AbduRaheem_5G, open, country PA).
-[ "${ACTION}" = "add" ] || exit 0
-. /lib/functions.sh
-[ -x /usr/libexec/wrtmax-wifi-defaults ] && /usr/libexec/wrtmax-wifi-defaults
-exit 0

@@ -1,9 +1,0 @@
-#!/bin/sh
-# WrtMax: make the WrtMax theme the default LuCI theme, English UI.
-uci -q batch <<-EOF
-	set luci.themes.WrtMax=/luci-static/wrtmax
-	set luci.main.mediaurlbase=/luci-static/wrtmax
-	set luci.main.lang=en
-	commit luci
-EOF
-exit 0
