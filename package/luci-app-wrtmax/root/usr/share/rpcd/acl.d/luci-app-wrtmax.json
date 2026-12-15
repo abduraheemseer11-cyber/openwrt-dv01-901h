@@ -1,0 +1,20 @@
+{
+	"luci-app-wrtmax": {
+		"description": "WrtMax administration",
+		"read": {
+			"ubus": {
+				"wrtmax": [ "status", "capabilities", "pending" ],
+				"iwinfo": [ "info", "assoclist" ],
+				"luci-rpc": [ "getWirelessDevices" ],
+				"luci": [ "getTimezones" ]
+			},
+			"uci": [ "network", "wireless", "system", "dropbear", "firewall", "dhcp" ]
+		},
+		"write": {
+			"ubus": {
+				"wrtmax": [ "apply", "confirm" ],
+				"luci": [ "setPassword" ]
+			}
+		}
+	}
+}

@@ -1,0 +1,3 @@
+config wrtmax 'main'
+	option initialized '0'
+	option wifi_initialized '0'

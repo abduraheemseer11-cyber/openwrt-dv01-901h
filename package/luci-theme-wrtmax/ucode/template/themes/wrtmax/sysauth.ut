@@ -1,0 +1,17 @@
+{% include('header', { blank_page: true }) %}
+<main class="wm-login">
+	<form method="post" class="wm-login-card">
+		<img src="{{ media }}/logo.png" width="168" height="168" alt="WrtMax Firmware Solutions">
+		<h1 name="content">WrtMax</h1>
+		<p>DAVOLINK DV01-901H</p>
+		{% if (fuser): %}
+		<div class="alert-message error">{{ _('Invalid username and/or password! Please try again.') }}</div>
+		{% endif %}
+		<label for="luci_username">{{ _('Username') }}</label>
+		<input class="cbi-input-text" type="text" id="luci_username" name="luci_username" autocomplete="username" value="{{ entityencode(duser, true) }}">
+		<label for="luci_password">{{ _('Password') }}</label>
+		<input class="cbi-input-text" type="password" id="luci_password" name="luci_password" autocomplete="current-password" autofocus>
+		<button type="submit" class="btn cbi-button cbi-button-apply">{{ _('Log in') }}</button>
+	</form>
+</main>
+{% include('footer', { blank_page: true }) %}

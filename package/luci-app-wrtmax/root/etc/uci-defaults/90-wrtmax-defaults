@@ -1,0 +1,66 @@
+#!/bin/sh
+# Factory defaults: access point / Ethernet bridge. Runs once; a sysupgrade that
+# keeps settings preserves wrtmax.main.initialized, so nothing is overwritten.
+/etc/init.d/wrtmax enable
+
+[ "$(uci -q get wrtmax.main.initialized)" = "1" ] && exit 0
+
+uci -q delete network.wan
+uci -q delete network.wan6
+uci -q delete network.lan.ip6assign
+uci set network.lan.proto='static'
+uci set network.lan.ipaddr='192.168.1.20'
+uci set network.lan.netmask='255.255.255.0'
+uci set network.lan.device='br-lan'
+uci set network.lan.delegate='0'
+uci -q delete network.globals.ula_prefix
+
+br=""
+i=0
+while uci -q get "network.@device[$i]" >/dev/null; do
+	[ "$(uci -q get "network.@device[$i].name")" = "br-lan" ] && br="network.@device[$i]"
+	i=$((i + 1))
+done
+if [ -z "$br" ]; then
+	br="network.$(uci add network device)"
+	uci set "$br.name=br-lan"
+fi
+uci set "$br.type=bridge"
+uci -q delete "$br.ports"
+for p in lan1 lan2 lan3 lan4 lan5; do
+	uci add_list "$br.ports=$p"
+done
+
+uci -q get dhcp.lan >/dev/null || uci set dhcp.lan='dhcp'
+uci set dhcp.lan.interface='lan'
+uci set dhcp.lan.ignore='1'
+uci set dhcp.lan.dhcpv4='disabled'
+uci set dhcp.lan.dhcpv6='disabled'
+uci set dhcp.lan.ra='disabled'
+uci -q delete dhcp.wan
+
+# no WAN firewall zone, no forwarding, no masquerading
+i=0
+while uci -q get "firewall.@zone[$i]" >/dev/null; do
+	if [ "$(uci -q get "firewall.@zone[$i].name")" = "wan" ]; then
+		uci delete "firewall.@zone[$i]"
+	else
+		i=$((i + 1))
+	fi
+done
+while uci -q get firewall.@forwarding[0] >/dev/null; do
+	uci delete firewall.@forwarding[0]
+done
+i=0
+while uci -q get "firewall.@rule[$i]" >/dev/null; do
+	if [ "$(uci -q get "firewall.@rule[$i].src")" = "wan" ] || [ "$(uci -q get "firewall.@rule[$i].dest")" = "wan" ]; then
+		uci delete "firewall.@rule[$i]"
+	else
+		i=$((i + 1))
+	fi
+done
+
+uci set system.@system[0].hostname='WrtMax'
+uci set wrtmax.main.initialized='1'
+uci commit
+exit 0

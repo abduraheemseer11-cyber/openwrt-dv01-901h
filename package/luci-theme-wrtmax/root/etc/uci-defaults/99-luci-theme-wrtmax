@@ -1,0 +1,6 @@
+#!/bin/sh
+# runs after the bootstrap theme defaults (30_*), so WrtMax wins
+uci set luci.themes.WrtMax=/luci-static/wrtmax
+uci set luci.main.mediaurlbase=/luci-static/wrtmax
+uci commit luci
+exit 0

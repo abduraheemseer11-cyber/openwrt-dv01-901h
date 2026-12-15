@@ -1,0 +1,11 @@
+#!/bin/sh /etc/rc.common
+# START=19 runs before network (20), so an unconfirmed change is undone first.
+START=19
+
+boot() {
+	/usr/libexec/wrtmax/rollback boot
+}
+
+start() {
+	return 0
+}

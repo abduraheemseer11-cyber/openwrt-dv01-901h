@@ -1,0 +1,62 @@
+#!/bin/sh
+# Keeps a copy of the configuration and restores it unless confirmed in time.
+CFG="${WRTMAX_CONFIG_DIR:-/etc/config}"
+STATE="${WRTMAX_STATE_DIR:-/etc/wrtmax}"
+RELOAD="${WRTMAX_RELOAD:-/sbin/reload_config}"
+UPTIME="${WRTMAX_UPTIME:-/proc/uptime}"
+FILES="network wireless system dropbear firewall"
+
+restore_files() {
+	[ -d "$STATE/backup" ] || return 1
+	for f in $FILES; do
+		[ -f "$STATE/backup/$f" ] && cp -p "$STATE/backup/$f" "$CFG/$f"
+	done
+	return 0
+}
+
+reload() {
+	$RELOAD
+	# hostname, dropbear port etc. are picked up by reload_config triggers
+}
+
+case "$1" in
+backup)
+	rm -rf "$STATE/backup"
+	mkdir -p "$STATE/backup" || exit 1
+	for f in $FILES; do
+		if [ -f "$CFG/$f" ]; then cp -p "$CFG/$f" "$STATE/backup/$f" || exit 1; fi
+	done
+	;;
+restore-files)
+	restore_files
+	;;
+start)
+	token="$2"; secs="$3"
+	now=$(cut -d. -f1 "$UPTIME")
+	echo "$token $((now + secs))" > "$STATE/pending" || exit 1
+	sync
+	(
+		sleep 1
+		reload
+		sleep "$secs"
+		if [ "$(cut -d' ' -f1 "$STATE/pending" 2>/dev/null)" = "$token" ]; then
+			restore_files && rm -f "$STATE/pending" && reload
+			logger -t wrtmax "change not confirmed in ${secs}s, configuration restored" 2>/dev/null
+		fi
+	) </dev/null >/dev/null 2>&1 &
+	;;
+confirm)
+	[ "$(cut -d' ' -f1 "$STATE/pending" 2>/dev/null)" = "$2" ] || exit 1
+	rm -f "$STATE/pending"
+	sync
+	;;
+boot)
+	# power loss inside the confirmation window: go back to the last good files
+	[ -f "$STATE/pending" ] || exit 0
+	restore_files && rm -f "$STATE/pending"
+	;;
+*)
+	echo "usage: $0 backup|restore-files|start TOKEN SECONDS|confirm TOKEN|boot" >&2
+	exit 1
+	;;
+esac

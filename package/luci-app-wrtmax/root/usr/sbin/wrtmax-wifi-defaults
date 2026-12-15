@@ -1,0 +1,19 @@
+#!/usr/bin/ucode
+// Applies the factory Wi-Fi settings once, as soon as both radios exist.
+'use strict';
+
+import { cursor } from 'uci';
+import { default_wifi, radios } from '/usr/share/wrtmax/lib.uc';
+
+let c = cursor();
+c.load('wireless');
+c.load('wrtmax');
+if (c.get('wrtmax', 'main', 'wifi_initialized') == '1')
+	exit(0);
+if (length(keys(radios(c))) < 2)
+	exit(0);
+default_wifi(c);
+c.commit('wireless');
+c.set('wrtmax', 'main', 'wifi_initialized', '1');
+c.commit('wrtmax');
+system([ '/sbin/wifi', 'reload' ]);

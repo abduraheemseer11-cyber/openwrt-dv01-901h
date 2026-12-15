@@ -1,0 +1,2 @@
+/* Base widget styles for LuCI forms; wrtmax.css (loaded after) restyles them. */
+@import url("../bootstrap/cascade.css");

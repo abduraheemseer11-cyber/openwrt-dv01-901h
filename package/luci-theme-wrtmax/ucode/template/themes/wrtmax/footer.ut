@@ -1,0 +1,8 @@
+{% if (!blank_page): %}
+	</div>
+	<footer class="wm-footer">WrtMax &middot; WrtMax Firmware Solutions &middot; {{ version.distversion }} ({{ version.distrevision }})</footer>
+</div>
+<script>L.require('menu-wrtmax')</script>
+{% endif %}
+</body>
+</html>

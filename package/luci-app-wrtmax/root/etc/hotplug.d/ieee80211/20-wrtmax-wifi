@@ -1,0 +1,3 @@
+#!/bin/sh
+# runs after 10-wifi-detect has created the radio sections
+[ "$ACTION" = "add" ] && /usr/sbin/wrtmax-wifi-defaults
